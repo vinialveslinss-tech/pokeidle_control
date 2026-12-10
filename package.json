@@ -1,0 +1,53 @@
+{
+  "name": "pokeidle-control",
+  "productName": "PokeIdle Control",
+  "version": "0.1.0",
+  "description": "Até 4 contas do PokeIdle numa janela só, num único navegador compartilhado, com recompra, eco, ULTRA e /hunt, gastando o mínimo de RAM e CPU.",
+  "main": "src/main/main.js",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/",
+    "dist": "electron-builder --win portable"
+  },
+  "build": {
+    "appId": "io.pokeidle.control",
+    "productName": "PokeIdle Control",
+    "asar": false,
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "mcp/**/*",
+      "NOTICE.md",
+      "README.md",
+      "package.json",
+      "!**/*.lnk",
+      "!**/*.cmd",
+      "!test/**"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "signAndEditExecutable": false
+    },
+    "portable": {
+      "artifactName": "PokeIdle-Control-${version}-win-x64.exe"
+    }
+  },
+  "devDependencies": {
+    "electron": "45.5.0",
+    "electron-builder": "^26.18.0"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.18.0"
+  }
+}

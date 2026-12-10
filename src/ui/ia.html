@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'">
+  <title>IA e piloto</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+    .banner { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--panel); }
+    .banner.ok { border-color: #24563a; }
+    .banner.warn { border-color: #5a4a1d; }
+    .banner.bad { border-color: #5e2a27; }
+    .banner p { margin: 2px 0 0; color: var(--muted); }
+    .card h2 { margin-bottom: 8px; }
+    .card > p { margin: 0 0 8px; color: var(--muted); }
+    pre.snippet { white-space: pre-wrap; word-break: break-all; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 10px; margin: 8px 0 0; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+    .tabs button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    .hint { color: var(--faint); font-size: 12px; margin-top: 6px; white-space: pre-line; }
+    .token { display: flex; gap: 6px; align-items: center; margin-top: 10px; }
+    .token code { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; }
+    .log { white-space: pre-wrap; max-height: 260px; overflow: auto; background: var(--bg); border-radius: 6px; padding: 8px; margin: 0; }
+    .tools { display: flex; flex-wrap: wrap; gap: 4px; }
+    td select { width: 100%; }
+    .pilot td { vertical-align: top; }
+    .pilot .st { color: var(--muted); font-size: 12px; margin-top: 2px; }
+    .plan input { width: 100%; min-width: 0; box-sizing: border-box; }
+    .plan td { padding: 3px 4px; }
+    .grid2 { display: grid; grid-template-columns: max-content 1fr; gap: 6px 10px; align-items: center; margin-top: 8px; }
+    .grid2 input, .grid2 select, .grid2 textarea { width: 100%; box-sizing: border-box; }
+    .checks { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; }
+    .checks label { display: flex; align-items: center; gap: 6px; }
+    details > summary { cursor: pointer; color: var(--info); margin-top: 8px; }
+    .result { white-space: pre-wrap; background: var(--bg); border-radius: 6px; padding: 8px; margin: 8px 0 0; }
+    @media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="banner" id="banner">
+    <button class="switch" id="on" role="switch" aria-checked="false" aria-label="Acesso de IA ligado"></button>
+    <div class="grow"><strong id="title">Acesso de IA</strong><p id="state">…</p></div>
+    <button id="pause">Pausar IA</button>
+  </div>
+
+  <section class="card pilot">
+    <div class="row"><h2 class="grow">Piloto automático <span class="muted" style="font-weight:400">— o app sozinho, sem IA</span></h2>
+      <label class="row muted">a cada <select id="p-interval"></select></label></div>
+    <p>Segue o plano abaixo em cada conta ligada: vai para a área da faixa de nível, mantém poções e revives, cura no Centro, resgata o passe, evolui o inicial quando tem a pedra e deixa a automação do jogo ligada. Nunca usa "Desistir do Combate".</p>
+    <table><thead><tr><th style="width:56px">Ligado</th><th>Conta</th></tr></thead><tbody id="p-accounts"></tbody></table>
+    <details id="p-details">
+      <summary>Plano (faixas de nível, estoque e regras)</summary>
+      <table class="plan" style="margin-top:8px"><thead><tr><th style="width:70px">Do nível</th><th>Área</th><th style="width:90px">Poções mín.</th><th style="width:80px">Revives mín.</th><th style="width:100px">Ouro mín.</th><th>Recuo (sem ouro)</th><th style="width:30px"></th></tr></thead><tbody id="p-rows"></tbody></table>
+      <div class="row" style="margin-top:6px"><button id="p-add">+ Faixa</button><span class="grow"></span><button class="ghost" id="p-reset">Voltar ao padrão (leveling-plan)</button></div>
+      <div class="grid2">
+        <span class="muted">Poção</span><input id="p-pocao" placeholder="Small Potion">
+        <span class="muted">Revive</span><input id="p-revive" placeholder="Revive">
+        <span class="muted">Usar poção abaixo de</span><select id="p-hp"></select>
+      </div>
+      <div class="checks">
+        <label><input type="checkbox" id="p-trocarArea"> trocar de área</label>
+        <label><input type="checkbox" id="p-comprar"> comprar estoque</label>
+        <label><input type="checkbox" id="p-evoluir"> evoluir com pedra</label>
+        <label><input type="checkbox" id="p-passe"> resgatar passe</label>
+        <label><input type="checkbox" id="p-ajustarAutomacao"> ligar a automação do jogo</label>
+      </div>
+      <div class="hint">"Ouro mín." + "Recuo": com menos ouro que isso, a conta vai para a área de recuo até juntar o dobro. A área pode ser o nome, o slug ou a espécie da área.
+Se a Recompra da conta estiver ligada, o estoque fica com ela.</div>
+      <div class="row" style="margin-top:8px"><button class="primary" id="p-save">Salvar plano</button><span class="hint" id="p-saved"></span></div>
+    </details>
+  </section>
+
+  <section class="card">
+    <div class="row">
+      <button class="switch" id="m-on" role="switch" aria-checked="false" aria-label="Gerente IA ligado"></button>
+      <h2 class="grow">Gerente IA <span class="muted" style="font-weight:400">— qualquer IA cuidando das contas</span></h2>
+      <button id="m-run">Rodar agora</button>
+    </div>
+    <p style="margin-top:6px">De tempos em tempos o app chama a IA escolhida, mostra o resumo das contas e ela age com as mesmas ferramentas (dentro das permissões abaixo). Cuida do que o piloto não cobre: conta travada, sem estoque, plano que não serve mais.</p>
+    <div class="grid2">
+      <span class="muted">Provedor</span><select id="m-preset"></select>
+      <span class="muted" id="m-base-label">Endereço da API</span><input id="m-base" class="mono" placeholder="https://…/v1">
+      <span class="muted">Modelo</span><input id="m-model" class="mono" list="m-models"><datalist id="m-models"></datalist>
+      <span class="muted">Chave da API</span><input id="m-key" type="password" autocomplete="off">
+      <span class="muted" id="m-effort-label">Esforço</span><select id="m-effort"><option value="low">baixo (mais barato)</option><option value="medium">médio</option><option value="high">alto</option><option value="">padrão do modelo</option></select>
+      <span class="muted">Rodar a cada</span><select id="m-interval"></select>
+      <span class="muted">Passos por volta</span><select id="m-steps"></select>
+      <span class="muted">Instruções</span><textarea id="m-instr" rows="3" placeholder="Ex.: priorize a Conta 1; não gaste mais de 500 mil de ouro por dia; me avise no resumo se alguma conta ficar sem conexão."></textarea>
+    </div>
+    <div class="hint" id="m-hint"></div>
+    <div class="row" style="margin-top:8px"><button class="primary" id="m-save">Salvar</button><span class="grow hint" id="m-state"></span></div>
+    <pre class="result" id="m-last" hidden></pre>
+  </section>
+
+  <section class="card">
+    <h2>Conectar uma IA de fora (MCP)</h2>
+    <p>Qualquer IA que fale MCP enxerga as contas como ferramentas: estado do jogo, atalhos (área, Centro, compra, evolução…), e a tela como uma pessoa (ler, clicar, preencher, foto). Escolha a sua e cole o trecho onde indicado.</p>
+    <div class="tabs" id="tabs"></div>
+    <pre class="snippet mono" id="snippet"></pre>
+    <div class="row" style="margin-top:8px"><button class="primary" id="copy">Copiar</button><span class="grow hint" id="where"></span></div>
+    <div class="token">
+      <span class="muted">Token</span><code class="mono" id="token">••••••••</code>
+      <button id="show">Mostrar</button><button id="copy-token">Copiar</button><button id="new-token" title="Gera outro; as IAs conectadas precisam do novo">Gerar novo</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>O que a IA pode fazer em cada conta</h2>
+    <table><thead><tr><th>Conta</th><th style="width:260px">Permissão</th></tr></thead><tbody id="access"></tbody></table>
+    <div class="hint">Só olhar: estado do jogo, ler a tela, foto. Atalhos: também trocar de área, Centro, curar, comprar, evoluir, passe, automação do jogo, ULTRA e recarregar. Tudo: também clicar, preencher, teclas e JavaScript — o mesmo que uma pessoa.
+"Pausar IA" deixa todas só olhando até você retomar.</div>
+  </section>
+
+  <section class="card">
+    <div class="row"><h2 class="grow">Registro de ações</h2><button class="ghost" id="open-log">Abrir o arquivo</button></div>
+    <pre class="log mono" id="log">Nada ainda.</pre>
+  </section>
+
+  <section class="card">
+    <h2>Ferramentas</h2>
+    <div class="tools" id="tools"></div>
+  </section>
+
+  <script src="ia.js"></script>
+</body>
+</html>

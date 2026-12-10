@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'">
+  <title>Recompra</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { padding: 16px; overflow-y: auto; }
+    .banner { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--panel); margin-bottom: 12px; }
+    .banner.ok { border-color: #24563a; }
+    .banner.warn { border-color: #5a4a1d; }
+    .banner p { margin: 2px 0 0; color: var(--muted); }
+    .gold { margin-left: auto; text-align: right; }
+    .gold b { display: block; font-size: 16px; }
+    .item { margin-bottom: 10px; }
+    .item.disabled .fields, .item.disabled .meter { opacity: .45; }
+    .item header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .fields { display: grid; grid-template-columns: 1fr 120px 120px; gap: 8px; align-items: end; }
+    .fields label { display: flex; flex-direction: column; gap: 3px; color: var(--muted); font-size: 12px; }
+    .meter { position: relative; height: 8px; border-radius: 4px; background: var(--panel-2); margin: 10px 0 4px; overflow: hidden; }
+    .meter .fill { position: absolute; inset: 0 auto 0 0; background: var(--ok); }
+    .meter.low .fill { background: var(--warn); }
+    .meter .mark { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--text); opacity: .6; }
+    .stock { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; }
+    .info { white-space: pre-line; color: var(--faint); font-size: 12px; margin-top: 6px; }
+    .log { white-space: pre-wrap; max-height: 110px; overflow: auto; background: var(--bg); border-radius: 6px; padding: 8px; }
+    .log.full { max-height: 300px; }
+    .extra { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .extra label { display: flex; flex-direction: column; gap: 3px; color: var(--muted); font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="banner" id="banner">
+    <button class="switch" id="on" role="switch" aria-checked="false" aria-label="Recompra ligada"></button>
+    <div><strong id="banner-title">Recompra</strong><p id="state"></p></div>
+    <div class="gold"><span class="muted">Ouro</span><b id="gold">—</b></div>
+  </div>
+
+  <section class="card item" id="balls-item">
+    <header><button class="switch" id="balls-on" role="switch" aria-checked="false" aria-label="Recomprar pokébolas"></button><h2>Pokébolas</h2></header>
+    <div class="fields">
+      <label>Qual comprar<select id="ball"></select></label>
+      <label>Manter<input id="balls-keep" inputmode="numeric"></label>
+      <label>Comprar abaixo de<input id="balls-below" inputmode="numeric"></label>
+    </div>
+    <div class="meter" id="balls-meter"><div class="fill"></div><div class="mark"></div></div>
+    <div class="stock"><span id="balls-have"></span><span id="balls-rule"></span></div>
+  </section>
+
+  <section class="card item" id="revives-item">
+    <header><button class="switch" id="revives-on" role="switch" aria-checked="false" aria-label="Recomprar revives"></button><h2>Revives</h2><span class="faint">contados juntos; compra o mais barato</span></header>
+    <div class="fields">
+      <span></span>
+      <label>Manter<input id="revives-keep" inputmode="numeric"></label>
+      <label>Comprar abaixo de<input id="revives-below" inputmode="numeric"></label>
+    </div>
+    <div class="meter" id="revives-meter"><div class="fill"></div><div class="mark"></div></div>
+    <div class="stock"><span id="revives-have"></span><span id="revives-rule"></span></div>
+    <div class="info" id="revives-info"></div>
+  </section>
+
+  <section class="card item" id="potions-item">
+    <header><button class="switch" id="potions-on" role="switch" aria-checked="false" aria-label="Recomprar poções"></button><h2>Poções</h2><span class="faint">contadas juntas</span></header>
+    <div class="fields">
+      <label>Qual comprar<select id="potion"></select></label>
+      <label id="potions-keep-label">Manter<input id="potions-keep" inputmode="numeric"></label>
+      <label>Comprar abaixo de<input id="potions-below" inputmode="numeric"></label>
+    </div>
+    <div class="meter" id="potions-meter"><div class="fill"></div><div class="mark"></div></div>
+    <div class="stock"><span id="potions-have"></span><span id="potions-rule"></span></div>
+    <label class="row" style="margin-top:8px"><input type="checkbox" id="potion-first"> Pôr a poção escolhida em 1º na fila do "Usar Poções" do jogo</label>
+    <div class="info" id="potions-info"></div>
+  </section>
+
+  <section class="card item">
+    <div class="extra">
+      <label>Nunca deixar o ouro abaixo de<input id="gold-floor" inputmode="numeric"></label>
+      <div class="muted" style="align-self:end">Compra a cada 4 s no máximo, até 9.999 por pedido, pelo mesmo pedido do botão Comprar do Market.</div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="row"><h3 id="log-title" class="grow">Últimas compras</h3><button class="ghost" id="log-toggle">Ver registro completo</button></div>
+    <div class="log mono" id="log"></div>
+  </section>
+  <script src="restock.js"></script>
+</body>
+</html>

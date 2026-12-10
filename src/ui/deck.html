@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+  <title>PokeIdle Control</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="deck.css">
+</head>
+<body>
+  <header id="top">
+    <div class="brand"><span class="logo" aria-hidden="true"></span><span>PokeIdle Control</span></div>
+    <button id="add" title="Nova conta (Ctrl+N)">+ Conta</button>
+    <div class="seg" id="layouts" role="group" aria-label="Layout">
+      <button data-layout="grid" title="Grade (Ctrl+1)">Grade</button>
+      <button data-layout="columns" title="Colunas (Ctrl+2)">Colunas</button>
+      <button data-layout="focus" title="Uma ampliada (Ctrl+3)">Ampliada</button>
+    </div>
+    <div class="seg" role="group" aria-label="Zoom das contas">
+      <button id="zoom-out" title="Diminuir o zoom (Ctrl+-)">−</button>
+      <button id="zoom" title="Escolher o zoom">100%</button>
+      <button id="zoom-in" title="Aumentar o zoom (Ctrl+=)">+</button>
+    </div>
+    <div class="toggles">
+      <button id="ultra" class="toggle" title="Modo ULTRA Economia do jogo em todas as contas">ULTRA</button>
+      <button id="motion" class="toggle" title="Menos animações: o jogo corta as animações contínuas">Menos animações</button>
+      <button id="echo" class="toggle" title="Eco: o clique numa conta se repete nas outras">Eco</button>
+      <button id="perf" title="Economia: quadros por segundo, ULTRA automático, guarda de memória, GPU">⚡ Economia ▾</button>
+    </div>
+    <div class="grow"></div>
+    <button id="ia" title="Acesso de IA: conectar, permissões e registro">🤖 IA</button>
+    <button id="more" title="Mais opções">⋯</button>
+  </header>
+  <main id="panes"></main>
+  <footer id="bottom">
+    <span id="mem" class="muted">Medindo…</span>
+    <span class="grow"></span>
+    <span id="profile" class="faint"></span>
+  </footer>
+  <script src="deck.js"></script>
+</body>
+</html>
